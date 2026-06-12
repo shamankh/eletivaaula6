@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Aula 6 (Sudeste Urbano)</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* Cinza Metrópole / Noturno */
+            --fase1-color: #8e44ad; /* Roxo Cultura / Migração */
+            --fase2-color: #d35400; /* Laranja Chocolate/Cálculo */
+            --fase3-color: #16a085; /* Verde Edição/Revisão */
+            --bg-color: #ecf0f1; /* Fundo Cinza Claro Urbano */
+            --text-color: #2c3e50;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .tela { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 900px; }
+        .tela.ativa { display: flex; }
+
+        header { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 2.5em; margin-bottom: 5px; color: var(--primary-color); }
+        .progress-badge { display: inline-block; color: white; padding: 6px 18px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; text-transform: uppercase; letter-spacing: 1px;}
+        .instructions { background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; font-size: 1.1em; margin-bottom: 20px; width: 100%; }
+
+        button, .btn { background-color: var(--primary-color); color: white; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        button:hover, .btn:hover { transform: translateY(-2px); opacity: 0.9; box-shadow: 0 6px 8px rgba(0,0,0,0.2); }
+        button:active { transform: translateY(1px); }
+
+        /* MENU PRINCIPAL */
+        #tela-menu h1 { font-size: 3.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        .menu-box { background: white; padding: 50px; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); }
+        .menu-box p { font-size: 1.3em; color: #7f8c8d; margin-bottom: 30px; line-height: 1.6; }
+
+        /* TELA DE INTRODUÇÃO (HABILIDADES BNCC) */
+        .intro-card { background: #fff; border-radius: 15px; padding: 40px; width: 100%; max-width: 650px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); text-align: left; border-left: 10px solid var(--primary-color); }
+        .intro-card h2 { font-size: 2.2em; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .intro-desc { font-size: 1.2em; color: #34495e; margin-bottom: 25px; line-height: 1.5;}
+        .bncc-box { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .bncc-box h3 { margin-top: 0; color: #2c3e50; font-size: 1.2em; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px;}
+        .bncc-list { list-style-type: none; padding: 0; margin: 0; }
+        .bncc-list li { margin-bottom: 12px; line-height: 1.4; font-size: 1.05em; display: flex; align-items: flex-start; gap: 10px; }
+        .bncc-code { background: #34495e; color: white; padding: 3px 8px; border-radius: 5px; font-weight: bold; font-size: 0.85em; white-space: nowrap; }
+
+        /* CARTÃO DE DESAFIOS */
+        .challenge-card { background: #fff; border-radius: 15px; padding: 30px; width: 100%; max-width: 650px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); text-align: center; margin-bottom: 20px; transition: transform 0.3s;}
+        .challenge-card p.question-text { font-size: 1.25em; line-height: 1.6; font-weight: bold; color: #34495e; margin-bottom: 25px; text-align: left;}
+        .bad-text { background: #fdedec; border-left: 5px solid var(--danger); padding: 15px; font-style: italic; color: #c0392b; margin-bottom: 20px; border-radius: 5px; font-weight: normal; font-size: 1em; }
+
+        /* MÚLTIPLA ESCOLHA */
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        .opt-btn { background: #f8f9fa; color: var(--text-color); border: 2px solid #bdc3c7; padding: 15px; border-radius: 10px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; text-align: left; line-height: 1.4; }
+        .opt-btn:hover { background: #e0e6ed; border-color: var(--primary-color); transform: translateX(5px); }
+        .opt-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .opt-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* INPUTS MATEMÁTICA */
+        .math-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; font-size: 1.3em; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 2px dashed #bdc3c7;}
+        .math-input { width: 100px; padding: 12px; font-size: 1.2em; border: 3px solid var(--fase2-color); border-radius: 8px; text-align: center; font-weight: bold; outline: none; }
+        .math-input:focus { box-shadow: 0 0 10px rgba(211, 84, 0, 0.3); }
+        .unit { font-weight: bold; color: #7f8c8d; }
+
+        /* MODAL */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 999; }
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.3); text-align: center; z-index: 1000; border-top: 8px solid var(--primary-color); max-width: 500px; width: 90%; }
+        .modal h2 { margin-top: 0; font-size: 1.8em; }
+        .modal p { line-height: 1.6; font-size: 1.1em; color: #34495e; margin-bottom: 25px; }
+        
+        footer { margin-top: auto; padding: 20px; text-align: center; font-size: 1em; color: #7f8c8d; width: 100%; }
+        footer a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
+
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 50% {transform: translateX(10px);} 75% {transform: translateX(-10px);} }
+    </style>
+</head>
+<body>
+
+    <div id="tela-menu" class="tela ativa">
+        <div class="menu-box">
+            <h1>Aula 6: Sudeste 🏙️</h1>
+            <p>O caldeirão cultural das metrópoles! Analise a urbanização, divida os custos das receitas e atue como o Revisor-Chefe corrigindo a ortografia e a clareza das receitas.</p>
+            <button onclick="mostrarIntroFase(1)" style="font-size: 1.4em; padding: 15px 50px;">Começar Expedição Final</button>
+        </div>
+    </div>
+
+    <div id="tela-intro" class="tela">
+        <div class="intro-card" id="intro-card-box">
+            <h2 id="intro-titulo">Título da Fase</h2>
+            <p class="intro-desc" id="intro-desc">Descrição do que o aluno fará.</p>
+            
+            <div class="bncc-box">
+                <h3>📚 Habilidades BNCC Trabalhadas:</h3>
+                <ul class="bncc-list" id="intro-bncc-list"></ul>
+            </div>
+            
+            <div style="text-align: right;">
+                <button id="btn-comecar-desafio" class="btn" style="font-size: 1.2em;">Começar Desafios 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tela-desafio" class="tela">
+        <header>
+            <h1 id="fase-titulo">Título da Fase</h1>
+            <div class="progress-badge" id="fase-badge">Progresso</div>
+            <div class="instructions" id="fase-instrucao">Instruções aqui</div>
+        </header>
+
+        <div class="challenge-card" id="card-conteudo"></div>
+    </div>
+
+    <div class="overlay" id="global-overlay"></div>
+    <div class="modal" id="global-modal">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-conteudo"></div>
+        <button id="modal-btn" class="btn"></button>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+    <script>
+        // --- DADOS DA FASE 1: GEOGRAFIA ---
+        const geoData = [
+            { q: "A região Sudeste concentra as maiores metrópoles do país, como São Paulo e Rio de Janeiro. Esse processo de crescimento rápido das cidades e da população urbana é chamado de:", opts: ["Êxodo rural", "Urbanização", "Agricultura de subsistência", "Descentralização"], ans: 1 },
+            { q: "Culinárias do Brasil inteiro e do mundo (italiana, japonesa, nordestina) se encontram no Sudeste. Como a Geografia explica esse 'caldeirão cultural'?", opts: ["Pelo isolamento das cidades.", "Pela intensa migração interna e imigração externa que a região recebeu em busca de trabalho.", "Porque o Sudeste produz todos os alimentos do mundo naturalmente."], ans: 1 },
+            { q: "O Brigadeiro surgiu na década de 1940, em meio a campanhas políticas no Sudeste. O uso do leite condensado em vez do leite fresco reflete qual contexto histórico-geográfico da época?", opts: ["A fartura de fazendas de gado dentro da cidade de São Paulo.", "A influência das guerras mundiais e a industrialização, que popularizou alimentos enlatados e duráveis nas metrópoles.", "A proibição do consumo de leite cru pelo governo da época."], ans: 1 },
+            { q: "O ritmo de vida nas grandes metrópoles é muito acelerado. Qual reflexo alimentar geográfico direto surgiu devido a esse tempo escasso na vida urbana moderna?", opts: ["O aumento do cultivo de hortas gigantes em cada apartamento.", "A expansão dos serviços de delivery, fast-foods e comidas ultraprocessadas.", "O fim das panificadoras e padarias."], ans: 1 },
+            { q: "Em São Paulo, o bairro da Liberdade concentra a cultura japonesa, e o Bixiga, a italiana. Isso é um exemplo claro de que o espaço urbano metropolitano é:", opts: ["Segregado geograficamente por muros físicos intransponíveis.", "Homogêneo, onde todo mundo come e vive exatamente da mesma forma.", "Multicultural, com diferentes territorialidades convivendo em uma mesma cidade."], ans: 2 },
+            { q: "Apesar de extremamente urbano, o Sudeste é grande produtor de cana-de-açúcar e café (interior de SP e MG). Qual o papel do interior agrícola em relação às grandes metrópoles?", opts: ["Eles não têm relação, são economias separadas.", "O interior serve como área de lazer, não tendo papel econômico.", "O interior abastece a metrópole com matérias-primas essenciais para a indústria alimentícia e consumo."], ans: 2 }
+        ];
+
+        // --- DADOS DA FASE 2: MATEMÁTICA ---
+        const mathData = [
+            { q: "<b>Divisão de Rendimento:</b> Uma receita de brigadeiro rende exatamente 600g de massa. Se quisermos enrolar doces com exatamente <b>15g cada um</b>, quantos brigadeiros a receita vai render?", exp: 40, unit: "brigadeiros", dica: "Divida o total de gramas pelo peso de um doce (600 ÷ 15)." },
+            { q: "<b>Fator de Multiplicação:</b> Uma receita foi feita originalmente para 4 pessoas e usa 1.5 latas de leite condensado. Precisamos alimentar <b>10 pessoas</b>. Quantas latas usaremos? (Use ponto decimal)", exp: 3.75, unit: "latas", dica: "Ache o fator de proporção: 10 ÷ 4 = 2.5. Agora multiplique 1.5 por 2.5." },
+            { q: "<b>Divisão de Custos:</b> Você gastou um total de R$ 36,00 para produzir 60 brigadeiros. Se você deseja vender caixinhas contendo <b>5 brigadeiros</b>, qual foi o <b>CUSTO</b> de cada caixinha? (Apenas custo, sem lucro)", exp: 3, unit: "Reais (R$)", dica: "Descubra o preço de um brigadeiro (36 ÷ 60 = 0.60). Depois multiplique por 5." },
+            { q: "<b>Fração Subtrativa:</b> Uma festa precisa de 150 brigadeiros. Sua equipe já enrolou <b>1/3 (um terço)</b> da encomenda total. Quantos brigadeiros <b>AINDA FALTAM</b> ser enrolados?", exp: 100, unit: "brigadeiros", dica: "Se você fez 1/3, faltam 2/3. Calcule quanto é 1/3 de 150 e subtraia do total." },
+            { q: "<b>Proporção Cruzada:</b> 3 colheres de achocolatado pesam 45 gramas. Para uma receita gigante, a balança indicou que você colocou <b>120 gramas</b> de achocolatado. Isso equivale a quantas colheres?", exp: 8, unit: "colheres", dica: "Regra de três: se 3 = 45g, então 1 = 15g. Quantas vezes 15 cabe em 120?" },
+            { q: "<b>Divisão com Resto (Euclidiana):</b> Você tem prontas 86 unidades de docinhos e caixas que cabem exatamente 6 unidades cada. Após preencher o máximo de caixas cheias possíveis, quantos docinhos <b>SOBRARÃO</b> fora das caixas?", exp: 2, unit: "docinhos que sobraram", dica: "Divida 86 por 6. O resultado inteiro são as caixas cheias. O que sobrar é a sua resposta." }
+        ];
+
+        // --- DADOS DA FASE 3: LÍNGUA PORTUGUESA (REVISÃO DE TEXTO) ---
+        const portData = [
+            { q: "<div class='bad-text'>\"Meche o chocalate no fogo ate ele desgruda da panela todinho.\"</div>Como o <b>Revisor Chefe</b>, selecione a opção que corrige os <b>erros ortográficos</b> e garante o uso da <b>norma-padrão</b>:", opts: ["Mexa o chocolate no fogo até ele desgrudar totalmente da panela.", "Mecha o chocolate no fogo até desgrudar da panela.", "Mexe o chocolate no fôgo ate que desgrude da panela inteira."], ans: 0 },
+            { q: "<div class='bad-text'>\"Bota a manteiga, depois joga o leite moça e vai fazendo.\"</div>Um texto instrucional exige <b>Clareza e Vocabulário Preciso</b>. Qual a melhor reescrita para uma receita formal?", opts: ["Coloque a manteiga, jogue o leite condensado e vá fazendo.", "Adicione a manteiga e o leite condensado, mexendo continuamente.", "Bota a manteiga com o leite condensado e mistura tudo."], ans: 1 },
+            { q: "<div class='bad-text'>\"esfria enrola passa no granulado come\"</div>Qual a melhor forma de reescrever o rascunho aplicando <b>pontuação adequada e conectivos de sequência</b>?", opts: ["Após esfriar, enrole as bolinhas, passe no granulado e sirva.", "Esfria. Enrola. Passa no granulado. Come.", "Esfrie para depois enrolar e passar no granulado e comer."], ans: 0 },
+            { q: "<div class='bad-text'>\"Joga a panela com os bagulho no fogo grandão.\"</div>Substitua a <b>linguagem coloquial/gírias</b> por um vocabulário técnico e claro apropriado ao gênero Receita:", opts: ["Bota a panela com as coisas no fogo alto.", "Leve a panela com a mistura ao fogo alto.", "Ponha a panela com os ingredientes no fogão grande."], ans: 1 },
+            { q: "<div class='bad-text'>\"Faça pequenas bolinhas redondas em formato de círculo com as mãos.\"</div>O texto acima comete o erro da <b>redundância/pleonasmo</b> (repetir ideias desnecessárias). Qual é a versão concisa e direta?", opts: ["Modele as bolinhas em formato de círculos redondos.", "Faça pequenas bolas que sejam redondas.", "Modele pequenas bolinhas com as mãos."], ans: 2 },
+            { q: "<div class='bad-text'>\"Unte a mão. A massa não gruda. Fica mais fácil de enrolar.\"</div>As frases estão muito soltas. Use os conhecimentos de <b>Coesão Textual</b> para unificar as ideias em um único período fluído:", opts: ["Unte as mãos com manteiga para que a massa não grude, facilitando a modelagem.", "Unte a mão porque a massa não gruda e porque fica fácil enrolar.", "Untando a mão a massa não gruda, e fica mais fácil."], ans: 0 }
+        ];
+
+        let faseAtual = 0; 
+        let questaoAtual = 0;
+
+        // --- CONFIGURAÇÃO DAS FASES E BNCC ---
+        const configFases = {
+            1: { 
+                titulo: "Geografia: O Caldeirão Urbano 🏙️", 
+                cor: "var(--fase1-color)", 
+                inst: "Analise a urbanização, a migração e como as metrópoles do Sudeste moldaram os hábitos alimentares e culturais.",
+                introDesc: "Nesta missão, exploraremos a urbanização intensa do Sudeste. Entenderemos como o êxodo rural e as correntes migratórias transformaram as capitais em imensos caldeirões gastronômicos.",
+                bncc: [
+                    { cod: "EF09GE01", txt: "Analisar as características da globalização e os processos de metropolização (crescimento urbano)." },
+                    { cod: "EF09GE14", txt: "Elaborar e interpretar análises sobre as redes sociais, migratórias e econômicas nas metrópoles." }
+                ],
+                dados: geoData
+            },
+            2: { 
+                titulo: "Matemática: Cálculos de Porções ➗", 
+                cor: "var(--fase2-color)", 
+                inst: "Empregue divisões complexas, frações e cálculos de custos e sobras.",
+                introDesc: "Fazer para 4 ou para 40? Pegue seu rascunho. Vamos calcular rendimentos exatos, divisões de custo de caixas, trabalhar com sobras (divisão com resto) e proporções avançadas.",
+                bncc: [
+                    { cod: "EF09MA08", txt: "Resolver problemas que envolvam grandezas proporcionais no contexto financeiro e prático." },
+                    { cod: "EF08MA03", txt: "Resolver problemas envolvendo operações com números racionais (frações e decimais) em situações reais." },
+                    { cod: "EF07MA17", txt: "Resolver problemas envolvendo cálculo de divisões e sobras lógicas." }
+                ],
+                dados: mathData
+            },
+            3: { 
+                titulo: "Português: O Revisor Chefe 📝", 
+                cor: "var(--fase3-color)", 
+                inst: "Analise os rascunhos bagunçados e selecione a correção que garante a norma-padrão, coesão e clareza.",
+                introDesc: "Você foi contratado como Editor de Culinária. Vários autores enviaram rascunhos cheios de erros, gírias e falta de pontuação. Sua missão é reescrevê-los para o livro oficial!",
+                bncc: [
+                    { cod: "EF69LP07", txt: "Produzir, revisar e editar textos garantindo coesão, clareza e ortografia correta." },
+                    { cod: "EF69LP08", txt: "Adequar o texto à situação comunicativa, eliminando marcas da oralidade indevidas." },
+                    { cod: "EF89LP33", txt: "Produzir textos injuntivos instrucionais com objetividade, eliminando ambiguidades ou redundâncias." }
+                ],
+                dados: portData
+            }
+        };
+
+        // --- SISTEMA DE FLUXO ---
+        function mostrarIntroFase(numFase) {
+            faseAtual = numFase;
+            const cfg = configFases[faseAtual];
+            
+            document.getElementById('intro-card-box').style.borderLeftColor = cfg.cor;
+            document.getElementById('intro-titulo').innerHTML = cfg.titulo;
+            document.getElementById('intro-titulo').style.color = cfg.cor;
+            document.getElementById('intro-desc').innerHTML = cfg.introDesc;
+            
+            const listaBncc = document.getElementById('intro-bncc-list');
+            listaBncc.innerHTML = "";
+            cfg.bncc.forEach(hab => {
+                listaBncc.innerHTML += `<li><span class="bncc-code" style="background:${cfg.cor}">${hab.cod}</span> <span>${hab.txt}</span></li>`;
+            });
+
+            const btnComecar = document.getElementById('btn-comecar-desafio');
+            btnComecar.style.backgroundColor = cfg.cor;
+            btnComecar.onclick = () => iniciarFase();
+
+            mudarTela('tela-intro');
+        }
+
+        function iniciarFase() {
+            questaoAtual = 0;
+            const cfg = configFases[faseAtual];
+            
+            document.getElementById('fase-titulo').innerText = cfg.titulo;
+            document.getElementById('fase-titulo').style.color = cfg.cor;
+            document.getElementById('fase-badge').style.backgroundColor = cfg.cor;
+            document.getElementById('fase-instrucao').innerText = cfg.inst;
+            
+            mudarTela('tela-desafio');
+            renderizarQuestao();
+        }
+
+        function renderizarQuestao() {
+            const cfg = configFases[faseAtual];
+            const dados = cfg.dados[questaoAtual];
+            const divCard = document.getElementById('card-conteudo');
+            
+            document.getElementById('fase-badge').innerText = `Desafio ${questaoAtual + 1} de 6`;
+
+            if(faseAtual === 1 || faseAtual === 3) {
+                // Geo e Port (Texto com Rascunho para Fase 3)
+                let html = `<p class="question-text">${dados.q}</p><div class="options-grid">`;
+                dados.opts.forEach((opt, idx) => {
+                    html += `<button class="opt-btn" onclick="verificarMultipla(${idx}, ${dados.ans})">${opt}</button>`;
+                });
+                html += `</div>`;
+                divCard.innerHTML = html;
+            } else if (faseAtual === 2) {
+                // Matemática Inputs
+                divCard.innerHTML = `
+                    <p class="question-text" style="text-align: justify;">${dados.q}</p>
+                    <div class="math-wrapper">
+                        <input type="number" step="any" id="math-resposta" class="math-input" placeholder="0.0">
+                        <span class="unit">${dados.unit}</span>
+                    </div>
+                    <button class="btn" style="background:${cfg.cor}; font-size:1.2em; width:100%;" onclick="verificarMath(${dados.exp})">Validar Cálculo</button>
+                `;
+            }
+        }
+
+        function verificarMultipla(escolhida, correta) {
+            const botoes = document.querySelectorAll('.opt-btn');
+            botoes.forEach(b => b.style.pointerEvents = 'none'); 
+
+            if(escolhida === correta) {
+                botoes[escolhida].classList.add('correct');
+                avancarQuestao();
+            } else {
+                botoes[escolhida].classList.add('wrong');
+                botoes[correta].classList.add('correct'); 
+                document.getElementById('card-conteudo').classList.add('shake');
+                setTimeout(() => document.getElementById('card-conteudo').classList.remove('shake'), 400);
+                avancarQuestao();
+            }
+        }
+
+        function verificarMath(esperado) {
+            const input = document.getElementById('math-resposta');
+            if(input.value === "") return;
+
+            const valorDigitado = parseFloat(input.value);
+            if(valorDigitado === esperado) {
+                input.style.borderColor = "var(--success)";
+                input.style.backgroundColor = "#eafaf1";
+                avancarQuestao();
+            } else {
+                input.style.borderColor = "var(--danger)";
+                document.getElementById('card-conteudo').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('card-conteudo').classList.remove('shake');
+                    abrirModal("Erro de Cálculo 🚨", `<p>Verifique sua divisão, proporção ou cálculo de custos.</p><p><em><b>Dica do Chef:</b> ${configFases[faseAtual].dados[questaoAtual].dica}</em></p>`, "Tentar Novamente", "var(--danger)");
+                }, 400);
+            }
+        }
+
+        function avancarQuestao() {
+            setTimeout(() => {
+                questaoAtual++;
+                if(questaoAtual < 6) {
+                    renderizarQuestao();
+                } else {
+                    concluirFase();
+                }
+            }, 1500); 
+        }
+
+        function concluirFase() {
+            if(faseAtual === 1) {
+                abrirModal("Metrópole Dominada! 🏙️", "<p>Você compreendeu perfeitamente a dinâmica da urbanização, migração e o impacto global nas megacidades do Sudeste.</p>", "Ir para Missão de Matemática", configFases[1].cor, () => mostrarIntroFase(2));
+            } else if (faseAtual === 2) {
+                abrirModal("Gênio dos Custos! 🏆", "<p>Divisões, cálculos de custo, frações e sobras dominados! Seu planejamento de porções foi impecável.</p>", "Ir para Missão de Português", configFases[2].cor, () => mostrarIntroFase(3));
+            } else if (faseAtual === 3) {
+                abrirModal("Expedição Finalizada! 🎉🏆", "<p>Parabéns, Professor(a) e Alunos! Vocês revisaram textos com maestria, eliminando redundâncias e gírias, garantindo a clareza total das receitas.</p><p><b>Vocês concluíram todas as aulas do projeto Brasil Doce!</b></p>", "Voltar ao Menu Principal", "var(--primary-color)", () => location.reload());
+            }
+        }
+
+        // --- UTILITÁRIOS ---
+        function abrirModal(tit, cont, btnTxt, cor, acao) {
+            document.getElementById('modal-titulo').innerText = tit;
+            document.getElementById('modal-titulo').style.color = cor;
+            document.getElementById('global-modal').style.borderTopColor = cor;
+            document.getElementById('modal-conteudo').innerHTML = cont;
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnTxt; btn.style.backgroundColor = cor;
+            btn.onclick = () => { fecharModal(); if(acao) acao(); };
+            document.getElementById('global-overlay').style.display = 'block';
+            document.getElementById('global-modal').style.display = 'block';
+        }
+        function fecharModal() {
+            document.getElementById('global-overlay').style.display = 'none';
+            document.getElementById('global-modal').style.display = 'none';
+        }
+        function mudarTela(idTela) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
